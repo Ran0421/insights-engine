@@ -72,6 +72,11 @@ def train_transformer(train_texts, Y_train, val_texts, Y_val, labels, out_dir,
             "f1_macro": f1_score(y, pred, average="macro", zero_division=0),
         }
 
+    # Explicit warmup step count (6% of training). `warmup_ratio` was removed in transformers 5.x and
+    # `warmup_steps` only accepts a ratio in 5.x, so computing whole steps works on old and new versions.
+    steps_per_epoch = -(-len(Y_train) // batch_size)  # ceil division
+    warmup_steps = max(1, int(0.06 * steps_per_epoch * epochs))
+
     args = TrainingArguments(
         output_dir=str(Path(out_dir) / "_checkpoints"),
         num_train_epochs=epochs,
@@ -84,7 +89,7 @@ def train_transformer(train_texts, Y_train, val_texts, Y_val, labels, out_dir,
         metric_for_best_model="f1_micro",
         save_total_limit=1,
         weight_decay=0.01,
-        warmup_ratio=0.06,
+        warmup_steps=warmup_steps,
         fp16=torch.cuda.is_available(),
         report_to="none",
         seed=seed,
@@ -98,6 +103,10 @@ def train_transformer(train_texts, Y_train, val_texts, Y_val, labels, out_dir,
     out = Path(out_dir)
     trainer.save_model(str(out))
     tok.save_pretrained(str(out))
+    # TransformerEmotionModel.load() reads meta.json, so write it now with default 0.5 thresholds;
+    # run_training() overwrites it with thresholds tuned on the validation set.
+    save_meta(out, "transformer", labels, [0.5] * len(labels),
+              extra={"max_len": max_len, "base_model": base_model})
     return out
 
 
