@@ -45,7 +45,7 @@ def train_transformer(train_texts, Y_train, val_texts, Y_val, labels, out_dir,
 
         def __getitem__(self, i):
             item = {k: v[i] for k, v in self.enc.items()}
-            item["labels"] = torch.tensor(self.Y[i], dtype=torch.float)
+            item["labels"] = self.Y[i]  # numpy row; stacked into a float tensor by collate() below
             return item
 
     pos_weight = None
@@ -92,12 +92,23 @@ def train_transformer(train_texts, Y_train, val_texts, Y_val, labels, out_dir,
         warmup_steps=warmup_steps,
         fp16=torch.cuda.is_available(),
         report_to="none",
+        remove_unused_columns=False,  # plain torch Dataset with our own collator: nothing to strip
         seed=seed,
     )
+    pad_collator = DataCollatorWithPadding(tok)
+
+    def collate(features):
+        # tokenizer.pad cannot batch per-row label vectors (it tries to turn them into scalars),
+        # so pad the text with the tokenizer and stack the labels ourselves.
+        batch_labels = torch.tensor(np.stack([f.pop("labels") for f in features]), dtype=torch.float)
+        batch = pad_collator(features)
+        batch["labels"] = batch_labels
+        return batch
+
     trainer = WeightedTrainer(
         model=model, args=args,
         train_dataset=DS(train_texts, Y_train), eval_dataset=DS(val_texts, Y_val),
-        data_collator=DataCollatorWithPadding(tok), compute_metrics=compute_metrics,
+        data_collator=collate, compute_metrics=compute_metrics,
     )
     trainer.train()
     out = Path(out_dir)
