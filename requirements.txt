@@ -1,0 +1,11 @@
+# Core: baseline model, SQL layer, pipeline, API. No deep-learning stack needed.
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+joblib>=1.3
+sqlalchemy>=2.0
+fastapi>=0.110
+pydantic>=2.6
+uvicorn>=0.29
+# Postgres / RDS (optional): psycopg2-binary>=2.9
+# Tests: pytest, httpx

@@ -1,0 +1,7 @@
+# Deep-learning extras: transformer fine-tuning + GoEmotions download.
+# On a CPU-only machine install the CPU wheel first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+transformers>=4.40
+datasets>=2.18
+accelerate>=0.28
