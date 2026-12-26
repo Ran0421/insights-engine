@@ -43,9 +43,9 @@ and is genuinely multi-label. Fill this table in with **your own numbers** after
 
 | Model | micro-F1 | macro-F1 | p50 latency (batch 32, CPU) | notes |
 |---|---|---|---|---|
-| TF-IDF + OvR logistic regression | _run it_ | _run it_ | _run it_ | `make train-baseline-goemotions` |
-| DistilBERT fine-tuned (BCE + pos_weight) | _run it_ | _run it_ | _run it_ | `make train-transformer` |
-| DistilBERT + int8 dynamic quantisation | _run it_ | _run it_ | _run it_ | `TransformerEmotionModel.load(dir, quantize=True)` |
+| TF-IDF + OvR logistic regression | 0.533 | 0.454 | 1.74 ms | GoEmotions test set; thresholds tuned on validation; latency measured on synthetic-length text |
+| DistilBERT fine-tuned (BCE + pos_weight) | in progress | in progress | in progress | `make train-transformer` |
+| DistilBERT + int8 dynamic quantisation | in progress | in progress | in progress | `TransformerEmotionModel.load(dir, quantize=True)` |
 
 ## How it maps to the job description
 

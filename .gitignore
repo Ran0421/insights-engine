@@ -6,3 +6,7 @@ data/*.db
 artifacts/emotion_model/_checkpoints/
 artifacts/emotion_model/model.safetensors
 artifacts/emotion_model/model.joblib
+
+artifacts/**/*.joblib
+artifacts/**/*.safetensors
+artifacts/**/*.bin
