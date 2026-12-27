@@ -10,3 +10,7 @@ artifacts/emotion_model/model.joblib
 artifacts/**/*.joblib
 artifacts/**/*.safetensors
 artifacts/**/*.bin
+
+artifacts/**/*.joblib
+artifacts/**/*.safetensors
+artifacts/**/*.bin

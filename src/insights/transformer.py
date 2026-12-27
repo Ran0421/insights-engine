@@ -139,7 +139,7 @@ class TransformerEmotionModel(EmotionModel):
         meta = read_meta(model_dir)
         device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         model = AutoModelForSequenceClassification.from_pretrained(model_dir).eval()
-        if quantize:  # int8 dynamic quantisation: CPU only, typically ~2x faster, small accuracy cost
+        if quantize:  # int8 dynamic quantisation, CPU only; measured 1.19x faster, -0.004 micro-F1 (README)
             model = torch.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)
             device = "cpu"
         model.to(device)
